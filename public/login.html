@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#141414" />
+  <title>Sign in - ReliefNet</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="auth">
+  <div class="auth-bg" aria-hidden="true">
+    <div class="slide active" style="--img:url('img/flood.svg')"></div>
+    <div class="slide" style="--img:url('img/wildfire.svg')"></div>
+    <div class="slide" style="--img:url('img/cyclone.svg')"></div>
+    <div class="slide" style="--img:url('img/volunteers.svg')"></div>
+  </div>
+  <div class="auth-shade"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <main class="auth-wrap">
+    <section class="auth-intro">
+      <a class="logo" href="login.html">RELIEFNET</a>
+      <h1>Coordinating help,<br />when it matters most.</h1>
+      <p class="muted">Sign in to alert communities, request supplies, share resources and keep every relief operation in view.</p>
+      <ul class="auth-points">
+        <li><b>🆘 Users</b><span>ask for food, blankets and first-aid and follow the status of each request</span></li>
+        <li><b>🤝 Volunteers</b><span>share resources with the warehouse and respond where help is needed</span></li>
+        <li><b>🛡 Admins</b><span>monitor everything: alerts, areas, accounts, supplies and activity</span></li>
+      </ul>
+    </section>
+
+    <section class="auth-card" aria-labelledby="authTitle">
+      <div class="role-tabs" id="roleTabs" role="tablist">
+        <button type="button" role="tab" data-role="user" class="on">🆘 User</button>
+        <button type="button" role="tab" data-role="volunteer">🤝 Volunteer</button>
+        <button type="button" role="tab" data-role="admin">🛡 Admin</button>
+        <i class="slider"></i>
+      </div>
+
+      <h2 id="authTitle">Sign in</h2>
+      <p class="muted" id="authSub"></p>
+      <div class="notice" id="authNotice" hidden></div>
+
+      <form id="authForm" novalidate autocomplete="on">
+        <div class="reg-only" hidden>
+          <label>Full name<input id="fName" autocomplete="name" maxlength="80" placeholder="Your name" /></label>
+        </div>
+        <label>Email<input id="fEmail" type="email" autocomplete="username" placeholder="you@example.com" /></label>
+        <label>Password
+          <span class="pw"><input id="fPass" type="password" autocomplete="current-password" placeholder="Your password" /><button type="button" class="eye" id="eye" aria-label="Show password">👁</button></span>
+        </label>
+        <div class="strength reg-only" id="strength" hidden><i></i><span class="muted">At least 8 characters with a letter and a number</span></div>
+        <div class="reg-only" hidden>
+          <label>Confirm password<input id="fPass2" type="password" autocomplete="new-password" placeholder="Repeat password" /></label>
+          <label>Phone <span class="opt" id="phoneOpt">(optional)</span><input id="fPhone" autocomplete="tel" placeholder="+91 ..." /></label>
+        </div>
+        <div class="vol-only" hidden>
+          <label>Your skill
+            <select id="fSkill"><option>Medical</option><option>Rescue / Boats</option><option>Logistics</option><option>Cooking / Food</option><option>Counselling</option><option>Driving</option></select></label>
+          <label>Preferred area<select id="fArea"><option>Any area</option></select></label>
+        </div>
+        <label class="check login-only"><input type="checkbox" id="fRemember" /> Keep me signed in on this device</label>
+
+        <div class="form-err" id="authErr" role="alert" hidden></div>
+        <button class="btn btn-red btn-block" id="authSubmit" type="submit">Sign in</button>
+      </form>
+
+      <p class="switch" id="switchRow">New here? <a href="#" id="modeLink">Create an account</a></p>
+
+      <details class="demo" id="demoBox">
+        <summary>Try a demo account</summary>
+        <div class="demo-list">
+          <button type="button" data-demo="user">Demo user<small>user@reliefnet.com</small></button>
+          <button type="button" data-demo="volunteer">Demo volunteer<small>volunteer@reliefnet.com</small></button>
+          <button type="button" data-demo="admin">Demo admin<small>admin@reliefnet.com</small></button>
+        </div>
+      </details>
+    </section>
+  </main>
+  <div id="toasts"></div>
+  <script src="login.js"></script>
+</body>
+</html>

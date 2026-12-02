@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#141414" />
+  <title>ReliefNet - Disaster Relief Coordination</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script>if (!(localStorage.getItem("rn_token") || sessionStorage.getItem("rn_token"))) location.replace("login.html");</script>
+</head>
+<body class="locked">
+
+  <!-- ============ NAVBAR ============ -->
+  <header class="nav" id="nav">
+    <a class="logo" href="#alerts" data-tab="alerts">RELIEFNET</a>
+    <nav class="tabs" id="tabs" role="tablist">
+      <button class="tab active" data-tab="alerts" role="tab">Disaster Alerts</button>
+      <button class="tab" data-tab="areas" role="tab">Affected Areas</button>
+      <button class="tab" data-tab="volunteers" role="tab" data-roles="admin volunteer">Volunteers</button>
+      <button class="tab" data-tab="requests" role="tab">Supply Requests</button>
+      <button class="tab" data-tab="share" role="tab" data-roles="admin volunteer">Share Resources</button>
+      <button class="tab" data-tab="dashboard" role="tab">Relief Dashboard</button>
+      <button class="tab" data-tab="admin" role="tab" data-roles="admin">Admin Console</button>
+    </nav>
+    <div class="live" id="live"><span class="dot"></span><span id="liveText">LIVE</span></div>
+    <div class="userbox">
+      <span class="avatar-sm" id="meAvatar">?</span>
+      <span class="who"><b id="meName">...</b><small id="meRole" class="rolebadge"></small></span>
+      <button class="btn btn-ghost btn-sm" id="pwBtn" title="Change password">🔑</button>
+      <button class="btn btn-red btn-sm" id="logoutBtn">Logout</button>
+    </div>
+  </header>
+
+  <!-- ============ HERO BANNER ============ -->
+  <section class="hero">
+    <div class="slide active" style="--img:url('img/flood.svg')"></div>
+    <div class="slide" style="--img:url('img/wildfire.svg')"></div>
+    <div class="slide" style="--img:url('img/cyclone.svg')"></div>
+    <div class="slide" style="--img:url('img/volunteers.svg')"></div>
+    <div class="hero-shade"></div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+
+    <div class="hero-content">
+      <span class="series">A DISASTER RELIEF COORDINATION PLATFORM</span>
+      <h1 class="hero-title">RELIEFNET</h1>
+      <p class="hero-meta"><b class="match">Live now</b><span class="hd">C++ + Database</span><span>Floods &middot; Fires &middot; Cyclones &middot; Quakes</span></p>
+      <p class="hero-desc" id="heroCaption">Coordinate alerts, track affected areas, register volunteers and allocate food, blankets and first-aid supplies where they are needed most.</p>
+      <div class="hero-btns">
+        <button class="btn btn-play" id="heroPrimary">&#9654; Get started</button>
+        <button class="btn btn-info" id="heroSecondary">&#9432; View alerts</button>
+      </div>
+      <div class="hero-stats" id="heroStats"></div>
+    </div>
+    <div class="hero-dots" id="heroDots"></div>
+  </section>
+
+  <!-- ============ LIVE TICKER ============ -->
+  <div class="ticker"><span class="ticker-tag">WARNING</span>
+    <div class="ticker-track"><div class="ticker-move" id="tickerMove">Loading latest alerts...</div></div>
+  </div>
+
+  <main>
+    <!-- ================= TAB 1 : ALERTS ================= -->
+    <section class="page active" id="page-alerts">
+      <h2 class="row-title">Disaster Alerts <small>Recently recorded</small></h2>
+      <div class="chips" id="alertFilter"></div>
+      <div class="row-wrap">
+        <button class="arrow left" data-scroll="alertRow:-1" aria-label="Scroll left">&#10094;</button>
+        <div class="row" id="alertRow"></div>
+        <button class="arrow right" data-scroll="alertRow:1" aria-label="Scroll right">&#10095;</button>
+      </div>
+
+      <div class="panel reveal" data-roles="admin">
+        <h3>Issue a New Alert</h3>
+        <div class="form-grid">
+          <label>Title<input id="alTitle" maxlength="120" placeholder="e.g. Flood warning - Chennai" /></label>
+          <label>Disaster Type
+            <select id="alType"><option>Flood</option><option>Wildfire</option><option>Cyclone</option><option>Earthquake</option><option>Landslide</option></select></label>
+          <label>Severity Level
+            <select id="alLevel"><option>Critical</option><option>High</option><option selected>Medium</option><option>Low</option></select></label>
+          <label class="wide">Message<textarea id="alMsg" rows="2" maxlength="500" placeholder="What should people do?"></textarea></label>
+        </div>
+        <button class="btn btn-red" id="alSubmit">Publish Alert</button>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2 : AREAS ================= -->
+    <section class="page" id="page-areas">
+      <h2 class="row-title">Affected Areas <small>Supply coverage by area</small></h2>
+      <div class="grid" id="areaGrid"></div>
+
+      <div class="panel reveal" data-roles="admin">
+        <h3>Report a New Affected Area</h3>
+        <div class="form-grid">
+          <label>Area name<input id="arName" maxlength="80" placeholder="e.g. Kuttanad, Kerala" /></label>
+          <label>Disaster Type
+            <select id="arType"><option>Flood</option><option>Wildfire</option><option>Cyclone</option><option>Earthquake</option><option>Landslide</option></select></label>
+          <label>Severity (1-5)
+            <select id="arSev"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+          <label>People affected<input id="arPop" type="number" min="1" placeholder="e.g. 1500" /></label>
+        </div>
+        <button class="btn btn-red" id="arSubmit">Add Area</button>
+        <button class="btn btn-ghost js-allocate">Run Smart Allocation</button>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3 : VOLUNTEERS ================= -->
+    <section class="page" id="page-volunteers" data-roles="admin volunteer">
+      <h2 class="row-title">Volunteer Network <small>People ready to respond</small></h2>
+      <div class="toolbar">
+        <input id="voSearch" type="search" placeholder="Search volunteers by name, phone or area..." />
+        <select id="voFilter" aria-label="Filter by status">
+          <option value="">All statuses</option><option>Available</option><option>Deployed</option>
+        </select>
+      </div>
+      <div class="grid" id="volGrid"></div>
+    </section>
+
+    <!-- ================= TAB 4 : REQUESTS ================= -->
+    <section class="page" id="page-requests">
+      <h2 class="row-title">Supply Requests <small>Ask for food, blankets &amp; first-aid</small></h2>
+      <div class="panel reveal" data-roles="user admin">
+        <h3 id="rqTitle">New Supply Request</h3>
+        <div class="form-grid">
+          <label>Affected area<select id="rqArea"></select></label>
+          <label>Item
+            <select id="rqItem"><option>Food</option><option>Blankets</option><option>First-Aid</option></select></label>
+          <label>Quantity<input id="rqQty" type="number" min="1" placeholder="e.g. 200" /></label>
+          <label class="wide">Note<input id="rqNote" maxlength="200" placeholder="Optional details" /></label>
+        </div>
+        <button class="btn btn-red" id="rqSubmit">Submit Request</button>
+        <button class="btn btn-ghost js-allocate" data-roles="admin">Allocate Now</button>
+      </div>
+      <div class="toolbar">
+        <select id="rqFilter" aria-label="Filter by status">
+          <option value="">All requests</option><option>Pending</option><option>Partial</option><option>Fulfilled</option>
+        </select>
+        <span class="muted" id="rqCount"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Area</th><th>Item</th><th>Qty</th><th>By</th><th>Note</th><th>Time</th><th>Status</th><th></th></tr></thead>
+          <tbody id="reqBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= TAB : SHARE RESOURCES ================= -->
+    <section class="page" id="page-share" data-roles="admin volunteer">
+      <h2 class="row-title">Share Resources <small>Donate to the relief warehouse</small></h2>
+      <div class="share-grid">
+        <div class="panel reveal">
+          <h3>Share Supplies</h3>
+          <p class="muted" style="margin:-6px 0 14px;font-size:.88rem">What you share is added to the warehouse right away and is used by the next allocation run.</p>
+          <div class="form-grid">
+            <label>Resource
+              <select id="shItem"><option>Food</option><option>Blankets</option><option>First-Aid</option></select></label>
+            <label>Quantity<input id="shQty" type="number" min="1" placeholder="e.g. 100" /></label>
+            <label class="wide">Note<input id="shNote" maxlength="200" placeholder="Optional - pick-up point, organisation, expiry..." /></label>
+          </div>
+          <button class="btn btn-red" id="shSubmit">Share Resources</button>
+        </div>
+        <div class="panel reveal" data-roles="volunteer" id="myStatusPanel">
+          <h3>My Status</h3>
+          <div id="myStatus"></div>
+        </div>
+      </div>
+      <h3 class="sub" id="shTitle">My Contributions</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Time</th><th>Shared by</th><th>Resource</th><th>Qty</th><th>Note</th></tr></thead>
+          <tbody id="donBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= TAB 5 : DASHBOARD ================= -->
+    <section class="page" id="page-dashboard">
+      <h2 class="row-title">Relief Dashboard <small>Live operations overview</small></h2>
+      <div class="stats" id="stats"></div>
+
+      <h3 class="sub">Supply Inventory &amp; Coverage</h3>
+      <div class="coverage">
+        <div class="rings" id="rings"></div>
+        <div class="grid three" id="supplyGrid"></div>
+      </div>
+
+      <div class="panel reveal" data-roles="admin">
+        <h3>Warehouse &amp; Allocation</h3>
+        <div class="form-grid">
+          <label>Add stock
+            <select id="stItem"><option>Food</option><option>Blankets</option><option>First-Aid</option></select></label>
+          <label>Quantity<input id="stQty" type="number" min="1" placeholder="e.g. 500" /></label>
+        </div>
+        <button class="btn btn-red" id="stSubmit">Add to Inventory</button>
+        <button class="btn btn-play js-allocate">&#9654; Run C++ Allocation</button>
+        <button class="btn btn-ghost" id="resetBtn">Reset Demo Data</button>
+      </div>
+
+      <div data-roles="admin volunteer">
+      <h3 class="sub">Latest Allocation Result <small class="muted" id="allocTime"></small></h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Area</th><th>Severity</th><th>Food</th><th>Blankets</th><th>First-Aid</th></tr></thead>
+          <tbody id="allocBody"><tr><td colspan="5" class="muted">No allocation run yet - press "Run C++ Allocation".</td></tr></tbody>
+        </table>
+      </div>
+
+      <h3 class="sub">Allocation History <small class="muted">saved in the database</small></h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Run</th><th>Time</th><th>Food</th><th>Blankets</th><th>First-Aid</th><th>Total units</th></tr></thead>
+          <tbody id="histBody"></tbody>
+        </table>
+      </div>
+      </div>
+    </section>
+    <!-- ================= TAB : ADMIN CONSOLE ================= -->
+    <section class="page" id="page-admin" data-roles="admin">
+      <h2 class="row-title">Admin Console <small>Monitor everything</small></h2>
+      <div class="stats" id="adminStats"></div>
+
+      <h3 class="sub">Accounts</h3>
+      <div class="toolbar">
+        <input id="usSearch" type="search" placeholder="Search accounts by name or email..." />
+        <select id="usFilter" aria-label="Filter by role"><option value="">All roles</option><option value="user">Users</option><option value="volunteer">Volunteers</option><option value="admin">Admins</option></select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Last login</th><th></th></tr></thead>
+          <tbody id="usBody"></tbody>
+        </table>
+      </div>
+
+      <h3 class="sub">Activity Log <small class="muted">latest 200 events - logins, requests, shares, changes</small></h3>
+      <div class="table-wrap tall">
+        <table>
+          <thead><tr><th>Time</th><th>Who</th><th>Role</th><th>Action</th></tr></thead>
+          <tbody id="actBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="logo small">RELIEFNET</div>
+    <p>Disaster Relief Coordination &middot; C++ backend with built-in database &middot; HTML, CSS &amp; JavaScript front end</p>
+    <p class="muted">All banners and images are drawn locally (public/img) - the site works fully offline.</p>
+  </footer>
+
+  <dialog id="confirmBox">
+    <p id="confirmMsg"></p>
+    <div class="dlg-btns"><button class="btn btn-ghost btn-sm" id="confirmNo">Cancel</button><button class="btn btn-red btn-sm" id="confirmYes">Confirm</button></div>
+  </dialog>
+  <dialog id="pwBox">
+    <h3 style="margin-bottom:12px">Change password</h3>
+    <div class="form-grid" style="grid-template-columns:1fr">
+      <label>Current password<input id="pwOld" type="password" autocomplete="current-password" /></label>
+      <label>New password<input id="pwNew" type="password" autocomplete="new-password" placeholder="8+ characters, letter and number" /></label>
+      <label>Repeat new password<input id="pwNew2" type="password" autocomplete="new-password" /></label>
+    </div>
+    <div class="dlg-btns"><button class="btn btn-ghost btn-sm" id="pwCancel">Cancel</button><button class="btn btn-red btn-sm" id="pwSave">Update password</button></div>
+  </dialog>
+  <div id="toasts"></div>
+  <script src="app.js"></script>
+</body>
+</html>
