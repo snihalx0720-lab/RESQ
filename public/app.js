@@ -1,7 +1,7 @@
 /* ===================== ReliefNet front end ===================== */
 // Opened through the C++ server (port 8080 or 8081) -> relative URLs.
 // Opened any other way (e.g. VS Code Live Server) -> talk to the backend directly.
-const BASE = location.port === "8080" || location.port === "8081" ? "" : "http://localhost:8080";
+const BASE = location.port === "5500" || location.port === "5501" ? "http://localhost:8080" : "";
 const ITEM_LABELS = ["Food", "Blankets", "First-Aid"];
 const ITEM_ICONS = ["🍞", "🛏️", "🩹"];
 const TYPES = ["Flood", "Wildfire", "Cyclone", "Earthquake", "Landslide"];
