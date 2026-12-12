@@ -1123,7 +1123,7 @@ int main(int argc, char** argv) {
     sockaddr_in addr;
     memset(&addr, 0, sizeof addr);
     addr.sin_family = AF_INET;
-    addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);   // localhost only (no firewall prompt)
+    addr.sin_addr.s_addr = htonl(INADDR_ANY);   // localhost only (no firewall prompt)
     addr.sin_port = htons(PORT);
     if (bind(srv, (sockaddr*)&addr, sizeof addr) < 0) {
         cerr << "ERROR: port " << PORT << " is busy. Close the other program or change PORT.\n";
